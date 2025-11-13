@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastAPI Test Client</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            padding: 2rem;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #1a1a1a;
+                color: #e0e0e0;
+            }
+
+            .container {
+                background: #2a2a2a;
+            }
+
+            button {
+                background: #3a3a3a;
+                color: #e0e0e0;
+                border: 1px solid #4a4a4a;
+            }
+
+            button:hover {
+                background: #4a4a4a;
+            }
+
+            #response {
+                background: #1e1e1e;
+                border: 1px solid #3a3a3a;
+            }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-bottom: 2rem;
+            color: inherit;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        #response {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            min-height: 200px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+        }
+
+        .status {
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .success {
+            color: #28a745;
+        }
+
+        .error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>FastAPI Test Client</h1>
+
+        <div class="button-group">
+            <button onclick="fetchRoot()">GET /</button>
+            <button onclick="fetchData()">GET /api/data</button>
+            <button onclick="postEcho()">POST /api/echo</button>
+        </div>
+
+        <div id="response">
+            <div class="status">응답 데이터가 여기에 표시됩니다.</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        const responseDiv = document.getElementById('response');
+
+        function displayResponse(data, status = 'success') {
+            const statusClass = status === 'success' ? 'success' : 'error';
+            responseDiv.innerHTML = `
+                <div class="status ${statusClass}">Status: ${status.toUpperCase()}</div>
+                <div>${JSON.stringify(data, null, 2)}</div>
+            `;
+        }
+
+        function displayError(error) {
+            displayResponse({
+                error: error.message,
+                detail: '서버가 실행 중인지 확인하세요.'
+            }, 'error');
+        }
+
+        async function fetchRoot() {
+            try {
+                const response = await fetch(`${API_URL}/`);
+                const data = await response.json();
+                displayResponse(data);
+            } catch (error) {
+                displayError(error);
+            }
+        }
+
+        async function fetchData() {
+            try {
+                const response = await fetch(`${API_URL}/api/data`);
+                const data = await response.json();
+                displayResponse(data);
+            } catch (error) {
+                displayError(error);
+            }
+        }
+
+        async function postEcho() {
+            try {
+                const testData = {
+                    message: 'Hello from client!',
+                    timestamp: new Date().toISOString()
+                };
+
+                const response = await fetch(`${API_URL}/api/echo`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                const data = await response.json();
+                displayResponse(data);
+            } catch (error) {
+                displayError(error);
+            }
+        }
+    </script>
+</body>
+</html>
